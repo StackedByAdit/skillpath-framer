@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 
 interface Course {
     courseName: string
@@ -45,10 +45,52 @@ function formatPrice(course: Course, country: CountryCode): string {
     }).format(dollars)
 }
 
-export default function SkillpathCourses(props: Props) {
+export default function SkillpathCourses({
+    accentColor = "#4f46e5",
+    gridGap = 24,
+}: Props) {
+    const [coursesStatus, setCoursesStatus] = useState<LoadingStatus>("idle")
+    const [courses, setCourses] = useState<Course[]>([])
+
+    const fetchCourses = useCallback(async () => {
+        setCoursesStatus("loading")
+        try {
+            const res = await fetch(COURSE_DATA_URL, { method: "GET" })
+            if (!res.ok) {
+                throw new Error(`Server returned HTTP ${res.status}`)
+            }
+            const data: Course[] = await res.json()
+            setCourses(Array.isArray(data) ? data : [])
+            setCoursesStatus("success")
+        } catch {
+            setCoursesStatus("error")
+        }
+    }, [])
+
+    useEffect(() => {
+        fetchCourses()
+    }, [fetchCourses])
+
     return (
         <section>
             <h2>Explore Courses</h2>
+            {coursesStatus === "loading" && <p>Loading courses...</p>}
+            {coursesStatus === "error" && (
+                <div>
+                    <p>Failed to load courses</p>
+                    <button onClick={fetchCourses}>Retry</button>
+                </div>
+            )}
+            {coursesStatus === "success" && (
+                <div>
+                    {courses.map((course) => (
+                        <div key={course.mangoId || course.courseCode}>
+                            <h3>{course.courseName}</h3>
+                            <p>{course.description}</p>
+                        </div>
+                    ))}
+                </div>
+            )}
         </section>
     )
 }
