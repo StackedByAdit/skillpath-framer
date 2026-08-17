@@ -1,5 +1,6 @@
 import * as React from "react"
 import { useState, useEffect, useCallback } from "react"
+import { addPropertyControls, ControlType } from "framer"
 
 interface Course {
     courseName: string
@@ -289,6 +290,23 @@ export default function SkillpathCourses({
                 .sp-retry-btn:hover {
                     opacity: 0.9;
                 }
+                .sp-skeleton {
+                    background: #f1f5f9;
+                    background-image: linear-gradient(90deg, #f1f5f9 0px, #e2e8f0 40px, #f1f5f9 80px);
+                    background-size: 600px;
+                    animation: sp-shimmer 1.5s infinite linear;
+                    border-radius: 4px;
+                }
+                @keyframes sp-shimmer {
+                    0% { background-position: -200px 0; }
+                    100% { background-position: 400px 0; }
+                }
+                .sp-skeleton-badge { width: 60px; height: 16px; margin-bottom: 12px; }
+                .sp-skeleton-title { width: 85%; height: 22px; margin-bottom: 12px; }
+                .sp-skeleton-desc-1 { width: 100%; height: 14px; margin-bottom: 6px; }
+                .sp-skeleton-desc-2 { width: 70%; height: 14px; margin-bottom: 24px; }
+                .sp-skeleton-price { width: 70px; height: 24px; }
+                .sp-skeleton-btn { width: 80px; height: 32px; border-radius: 6px; }
             `}</style>
 
             <div className="sp-header">
@@ -299,7 +317,24 @@ export default function SkillpathCourses({
                 </p>
             </div>
 
-            {coursesStatus === "loading" && <p>Loading courses...</p>}
+            {coursesStatus === "loading" && (
+                <div className="sp-grid">
+                    {[1, 2, 3, 4, 5, 6].map((key) => (
+                        <div key={key} className="sp-card">
+                            <div className="sp-card-top">
+                                <div className="sp-skeleton sp-skeleton-badge" />
+                                <div className="sp-skeleton sp-skeleton-title" />
+                                <div className="sp-skeleton sp-skeleton-desc-1" />
+                                <div className="sp-skeleton sp-skeleton-desc-2" />
+                            </div>
+                            <div className="sp-card-footer">
+                                <div className="sp-skeleton sp-skeleton-price" />
+                                <div className="sp-skeleton sp-skeleton-btn" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
 
             {coursesStatus === "error" && (
                 <div className="sp-status-box">
@@ -333,6 +368,7 @@ export default function SkillpathCourses({
                             <button
                                 className="sp-country-btn"
                                 onClick={fetchCountry}
+                                title="Re-detect local currency"
                             >
                                 ↻ Re-detect Currency
                             </button>
@@ -372,3 +408,20 @@ export default function SkillpathCourses({
         </section>
     )
 }
+
+addPropertyControls(SkillpathCourses, {
+    accentColor: {
+        type: ControlType.Color,
+        title: "Accent Color",
+        defaultValue: "#4f46e5",
+    },
+    gridGap: {
+        type: ControlType.Number,
+        title: "Grid Gap",
+        defaultValue: 24,
+        min: 12,
+        max: 48,
+        step: 4,
+        unit: "px",
+    },
+})
